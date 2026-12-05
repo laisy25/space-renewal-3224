@@ -21,7 +21,7 @@
 | 表结构与迁移（6 张表、唯一键与检查约束） | `app/db/models.py`、`alembic/versions/0001_renewal_schema.py` |
 | 内部接口（手动触发、待办查询、运行记录、指标、健康检查） | `app/api/routes.py`、`app/main.py` |
 | S3-SOP 接口桩（本地联调，真实 HTTP 演示） | `app/stubs/sop_engine.py`、`scripts/demo_outbox_http.py` |
-| 测试（106 个用例，跑在真实 PostgreSQL 16 上） | `tests/`、`evidence/tests.txt` |
+| 测试（112 个用例，跑在真实 PostgreSQL 16 上） | `tests/`、`evidence/tests.txt` |
 
 ## 2. 数据模型（6 张表）
 
@@ -69,13 +69,14 @@ export TEST_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5432/renewal_te
 export DATABASE_URL="$TEST_DATABASE_URL"
 export PYTHONPATH=.
 
-python -m pytest            # 106 passed
+python -m pytest            # 112 passed
 python scripts/make_evidence.py  # 重新生成 evidence/tests.txt（含数据库版本）
 ```
 
 测试覆盖：冻结时间下的 60/30 天窗口与边界、重复运行幂等、并发唯一键、已续约/已拒续/
 终止/软删除/停业租户跳过、补跑窗口、分派与兜底、outbox 契约与重试/死信、运行锁、
-API 鉴权与查询、迁移与模型一致性、CLI 退出码。验收对照见 `docs/test-matrix.md`。
+API 鉴权与查询、迁移与模型一致性、调度时刻计算、CLI 退出码。
+验收对照见 `docs/test-matrix.md`，本轮评审变更见 `docs/PR-NOTES.md`。
 
 ## 5. 幂等与并发（为什么重复跑不会重复建）
 
@@ -96,7 +97,10 @@ API 鉴权与查询、迁移与模型一致性、CLI 退出码。验收对照见
 | cron | `deploy/cron/space-renewal.cron` | 02:10 生成、02:12 与每 15 分钟投递 |
 | 常驻进程 | `python -m app.scheduler` | 内部按配置时区计算下一次执行 |
 
-补跑窗口 `RENEWAL_CATCH_UP_DAYS`（默认 3 天）：漏跑后下一次仍能补出待办，且唯一键保证不重复。
+补跑窗口 `RENEWAL_CATCH_UP_DAYS`（默认 3 天）只覆盖「节点日落在最近 N 天内」的租约：
+到期日 = 业务日 + 节点天数 - 0..N。节点日超出窗口的租约不会被误标（用例
+`tests/test_catchup.py::test_catch_up_does_not_tag_nodes_outside_window`）。
+补跑仍由唯一键保证不重复。
 `--business-date` 可手工补指定日期（接口限制最近 7 天 ~ 明天，防止误扫历史）。
 
 ## 7. 对接点（其余工单未就绪，先用桩）
