@@ -1,0 +1,13 @@
+[Unit]
+Description=每天 02:10（Asia/Shanghai）触发续约待办生成
+
+[Timer]
+# systemd >= 252 支持带时区的 OnCalendar；更老的版本请把系统时区设为 Asia/Shanghai
+OnCalendar=*-*-* 02:10:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=0
+AccuracySec=1min
+Unit=space-renewal-generate.service
+
+[Install]
+WantedBy=timers.target

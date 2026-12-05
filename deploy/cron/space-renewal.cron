@@ -1,0 +1,9 @@
+# 续约待办生成：每天 02:10（Asia/Shanghai）生成，02:12 投递 outbox；
+# 之后每 15 分钟补投一次失败事件。部署到 /etc/cron.d/space-renewal，用户 space-renewal。
+SHELL=/bin/bash
+PATH=/opt/space-renewal/.venv/bin:/usr/local/bin:/usr/bin:/bin
+CRON_TZ=Asia/Shanghai
+
+10 2 * * *      space-renewal  cd /opt/space-renewal && python -m app.cli generate            >> /var/log/space-renewal/generate.log 2>&1
+12 2 * * *      space-renewal  cd /opt/space-renewal && python -m app.cli dispatch-outbox    >> /var/log/space-renewal/outbox.log 2>&1
+*/15 * * * *    space-renewal  cd /opt/space-renewal && python -m app.cli dispatch-outbox    >> /var/log/space-renewal/outbox.log 2>&1

@@ -1,0 +1,15 @@
+[Unit]
+Description=会员空间平台 · outbox 事件投递（S2-SPACE-009）
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=space-renewal
+Group=space-renewal
+WorkingDirectory=/opt/space-renewal
+EnvironmentFile=/etc/space-renewal/renewal.env
+ExecStart=/opt/space-renewal/.venv/bin/python -m app.cli dispatch-outbox
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

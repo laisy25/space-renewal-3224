@@ -1,0 +1,10 @@
+[Unit]
+Description=每 15 分钟投递一次 outbox（失败重试）
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=false
+Unit=space-renewal-outbox.service
+
+[Install]
+WantedBy=timers.target

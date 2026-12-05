@@ -1,0 +1,99 @@
+# outbox 真实 HTTP 投递演示（S2-SPACE-009）
+生成时间: 2026-12-05T22:08:43.985763Z
+数据库: postgresql+psycopg://postgres@127.0.0.1:55439/renewal_dev
+说明: 本地起 SOP 接口桩（127.0.0.1:18080），生成待办 → 投递 → 重放验证幂等
+退出码: 0
+
+```json
+{
+  "business_date": "2026-12-06",
+  "generator": {
+    "run_id": "8d5628f8-a3f9-42b7-964f-dc6912ab2196",
+    "business_date": "2026-12-06",
+    "trigger": "manual",
+    "status": "succeeded",
+    "leases_scanned": 1,
+    "tasks_created": 1,
+    "duplicates": 0,
+    "ineligible": 0,
+    "outbox_written": 1,
+    "assignment_incomplete": 0,
+    "skip_reasons": {},
+    "duration_ms": 96,
+    "error": null
+  },
+  "dispatch_first": {
+    "sent": 1,
+    "retried": 0,
+    "dead": 0,
+    "failed": 0,
+    "stale_recovered": 0,
+    "details": [
+      {
+        "id": "b2dcac80-600e-48dd-a2ce-edc8bfa29970",
+        "status": "sent",
+        "http": 201
+      }
+    ]
+  },
+  "dispatch_second": {
+    "sent": 0,
+    "retried": 0,
+    "dead": 0,
+    "failed": 0,
+    "stale_recovered": 0,
+    "details": []
+  },
+  "sop_todos_received": 1,
+  "sop_todo": {
+    "todo_id": "f25dd2a5-265f-4696-83ed-4da265077c1b",
+    "idempotency_key": "renewal:6e59c0f0-8ee2-4281-8afe-56ad2890667e:D60",
+    "org_id": "2c908c91-dbc8-4549-9427-e7b3e60b6749",
+    "site_id": "c7ca365c-0ccf-448d-bc81-fa2e076b5c44",
+    "title": "续约评估（到期前 60 天）：云栖智造（虚构） · L-2026-DEMO",
+    "description": "会员企业 云栖智造（虚构） 的租约 L-2026-DEMO 将于 2027-02-04 到期，当前月租 ¥8,866.00。请在到期前 30 天完成续约意向确认：经营状况回访、续约方案与报价、是否需要调整面积。",
+    "priority": "high",
+    "status": "pending",
+    "due_on": "2027-01-05",
+    "assignees": [
+      {
+        "role": "member_manager",
+        "staff_id": "3fd216a7-2a4c-4cdf-a54e-b987d215cf35"
+      },
+      {
+        "role": "leasing_consultant",
+        "staff_id": "a9ec8b38-3c58-43ae-9495-efc3de5386d6"
+      }
+    ],
+    "cc": [
+      {
+        "role": "ops_supervisor",
+        "staff_id": "4f1b4fa1-5926-4ff2-ad3f-703f3fb2fc1f"
+      }
+    ],
+    "metadata": {
+      "ends_on": "2027-02-04",
+      "currency": "CNY",
+      "lease_id": "6e59c0f0-8ee2-4281-8afe-56ad2890667e",
+      "node_code": "D60",
+      "node_days": 60,
+      "tenant_id": "ff0fb4d9-7f23-415b-bef2-cfab180351c7",
+      "contract_no": "L-2026-DEMO",
+      "tenant_name": "云栖智造（虚构）",
+      "renewal_task_id": "f25dd2a5-265f-4696-83ed-4da265077c1b",
+      "monthly_rent_cents": 886600,
+      "assignment_incomplete": false
+    },
+    "received_at": "2026-12-05T22:08:46.755167+00:00"
+  },
+  "replay_response": {
+    "status": "duplicate",
+    "todo_id": "f25dd2a5-265f-4696-83ed-4da265077c1b",
+    "idempotency_key": "renewal:6e59c0f0-8ee2-4281-8afe-56ad2890667e:D60"
+  },
+  "db_tasks": 1,
+  "db_outbox": {
+    "sent": 1
+  }
+}
+```
